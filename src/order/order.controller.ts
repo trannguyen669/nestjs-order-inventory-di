@@ -2,10 +2,10 @@ import {
     Body,
     Controller,
     Post,
-    BadRequestException,
 } from "@nestjs/common"
 
 import { OrderService } from "./order.service"
+import { CreateOrderDto } from "./create-order.dto"
 
 @Controller("orders")
 export class OrderController {
@@ -15,19 +15,12 @@ export class OrderController {
     ) {}
 
     @Post()
-    create(@Body() body: any) {
-
-        const { productId, quantity } = body
-
-        if (!productId || !quantity) {
-            throw new BadRequestException(
-                "productId and quantity are required"
-            )
-        }
-
+    create(
+        @Body() body: CreateOrderDto
+    ) {
         return this.orderService.createOrder(
-            productId,
-            quantity,
+            body.productId,
+            body.quantity,
         )
     }
 }

@@ -1,5 +1,8 @@
 import { Injectable } from "@nestjs/common"
+
 import { InventoryService } from "../inventory"
+
+import { v4 as uuidv4 } from "uuid"
 
 @Injectable()
 export class OrderService {
@@ -8,25 +11,28 @@ export class OrderService {
         private readonly inventoryService: InventoryService
     ) {}
 
-    createOrder(productId: number, quantity: number) {
+    createOrder(
+        productId: number,
+        quantity: number,
+    ) {
 
-        const stockResult =
+        const result =
             this.inventoryService.reserveStock(
                 productId,
                 quantity,
             )
 
-        if (!stockResult.success) {
+        if (!result.success) {
             return {
                 status: "failed",
-                reason: stockResult.message,
+                reason: result.message,
             }
         }
 
         return {
-            status: "success",
+            orderId: uuidv4(),
             productId,
-            quantity,
+            reservedQty: quantity,
         }
     }
 }
